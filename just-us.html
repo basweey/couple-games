@@ -1,4 +1,199 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Just Us — V13 Updater</title><style>body{background:#17131c;color:#f1e8da;font:16px/1.6 system-ui;margin:0;padding:32px}main{max-width:660px;margin:auto;border:1px solid #6d4159;border-radius:20px;background:#251e29;padding:30px}h1{font:36px Georgia;color:#e6c2a0}a{color:#e6c2a0}input,button{font:inherit;max-width:100%}button{background:#e6c2a0;color:#251e29;border:0;padding:12px 20px;border-radius:10px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}#status{white-space:pre-wrap}</style></head><body><main><h1>Just Us. — V13</h1><p>Unduh file asli <a href="https://raw.githubusercontent.com/basweey/couple-games/main/just-us.html" target="_blank" rel="noopener">just-us.html</a> dari GitHub (simpan sebagai HTML). Pilih file tersebut di bawah. Updater ini hanya mengubah lima kartu; kode permainan dan data cetak lama tetap utuh.</p><input id="source" type="file" accept=".html,.htm,text/html"><p><button id="patch" disabled>Download just-us.html V13</button></p><p id="status" role="status"></p><p>Setelah berhasil, upload file hasil ke <a href="https://github.com/basweey/couple-games/upload/main" target="_blank" rel="noopener">repository GitHub</a> pada root. Semua proses editing berjalan lokal di browser.</p></main><script>
-const changes=[['Comfort Mode','Atur posisi duduk agar kalian berdua lebih nyaman.','First Date Memory','Ceritakan satu hal dari kencan pertama kalian yang masih kamu ingat sampai sekarang.'],['Pijat Bahu','Berikan pijatan ringan di bahu pasangan.','Cium Bahu','Berikan ciuman lembut di bahu pasangan.'],['Pijat Punggung','Berikan pijatan ringan di punggung pasangan.','Pelukan Kejutan','Peluk pasangan sambil membisikkan sesuatu yang romantis.'],['Pijat Tangan','Pijat tangan pasangan dengan lembut.','Ciuman Pilihan','Pasangan menentukan ingin dicium di pipi, kening, atau bibir.'],['Lepas Satu Lapisan Pakaian','Pilih sendiri satu lapisan pakaian yang ingin dilepas.','Lepas Satu Lapisan','Pilih dan lepaskan satu lapisan pakaianmu sendiri.']];
-const source=document.getElementById('source'), button=document.getElementById('patch'), status=document.getElementById('status');source.onchange=()=>{button.disabled=!source.files.length;status.textContent=''};button.onclick=async()=>{try{let s=await source.files[0].text();const re=/window\.TWO_OF_US_MODES\.push\(([\s\S]*?)\);/;const match=s.match(re);if(!match)throw Error('File bukan halaman Just Us dari repository.');const m=JSON.parse(match[1]);if(m.id!=='couples'||m.rounds.length!==3||m.rounds.some(r=>r.cards.length!==10))throw Error('Struktur deck berbeda. Tidak ada perubahan.');for(const [a,b,c,d] of changes){const hits=m.rounds.flatMap(r=>r.cards).filter(card=>card[0]===a&&card[1]===b);if(hits.length!==1)throw Error('Kartu tidak ditemukan atau versi sudah berbeda: '+a);hits[0][0]=c;hits[0][1]=d;}if(m.rounds.flatMap(r=>r.cards).some(c=>/pijat|comfort mode/i.test(c[0])))throw Error('Validasi gagal.');s=s.replace(re,()=> 'window.TWO_OF_US_MODES.push('+JSON.stringify(m,null,2)+');');const url=URL.createObjectURL(new Blob([s],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='just-us.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='Berhasil: 5 kartu diperbarui, 3 babak × 10 kartu. PDF cetak masih versi lama.';}catch(e){status.textContent=e.message;}};
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#19151f"><title>Just Us. — Two of Us</title><style>
+:root{color-scheme:dark;--bg:#17131c;--panel:#251e29;--ink:#fff1e8;--muted:#c3b2bb;--line:#55414c;--gold:#e6c39c;--a:#f0a1b8;--b:#9ddce5;--accent:#e6c39c;--card:#f1e8da;--cardink:#594324}*{box-sizing:border-box}body{margin:0;min-height:100dvh;padding:clamp(14px,4vw,42px);background:radial-gradient(ellipse at 0 0,#4a2639,transparent 55%),radial-gradient(ellipse at 100% 100%,#15343a,transparent 55%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif;display:grid;place-items:center}main{width:min(970px,100%);display:grid;gap:14px}button,input,select{font:inherit}button{cursor:pointer;color:var(--ink);background:#302632;border:1px solid var(--line);border-radius:11px;padding:12px 17px;min-height:44px;font-weight:650;touch-action:manipulation}button:hover{filter:brightness(1.15)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{opacity:.35;cursor:default}button.primary{background:var(--gold);color:#241921;border-color:var(--gold)}button.ghost{background:transparent}.top,.actions,.meta,.turn,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,.actions,.meta{justify-content:space-between}.brand{display:flex;gap:10px;align-items:center;font-size:.75rem;letter-spacing:.19em;font-weight:800;color:var(--gold);text-transform:uppercase}.brand span{font-size:1.4rem;line-height:1}.tools{gap:7px}.tools button{font-size:.8rem;padding:8px 13px;min-height:40px}.panel{border:1px solid var(--line);border-radius:25px;position:relative;overflow:hidden;text-align:center;background:linear-gradient(145deg,#30232f,#211c27);box-shadow:0 20px 65px #0003}.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.2em;font-weight:800;color:var(--accent)}.foot{font-size:.76rem;text-align:center;color:var(--muted);margin:0}.panel{min-height:365px;padding:clamp(22px,5vw,50px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}.panel>*{margin:0;max-width:680px}.panel h1{font:normal clamp(2rem,5.5vw,3.7rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:12px 0}.panel .description{font-size:clamp(1rem,2.3vw,1.25rem);line-height:1.6;overflow-wrap:anywhere}.panel .hint{color:var(--muted);font-size:.86rem;line-height:1.5}.panel.closed{border:2px dashed #9b7887;cursor:pointer;background:radial-gradient(ellipse at 50% 10%,#493246,#211923 70%)}.panel.closed .cardmark{display:grid;place-items:center;width:65px;height:65px;border-radius:18px;background:#624154;color:var(--gold);font:2.2rem Georgia;border:1px solid #9d7487}.panel.revealed{background:var(--card);color:var(--cardink);border-color:var(--card);animation:reveal .24s ease-out}.panel.revealed .eyebrow,.panel.revealed .hint{color:var(--cardink);opacity:.85}@keyframes reveal{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,520px);text-align:left}.names label{display:grid;gap:6px;color:var(--muted);font-size:.84rem}input,select{background:#1b151e;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);min-width:0;width:100%}.rounds{width:min(100%,620px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rounds div{border:1px solid var(--line);border-top:3px solid var(--stripe);border-radius:10px;padding:8px 6px;color:var(--muted);font-size:.72rem}.rounds strong{display:block;color:var(--ink);font-size:.85rem;line-height:1.2;margin:3px 0}.status{background:#1d1924b3;border:1px solid var(--line);border-radius:15px;padding:12px;display:grid;gap:9px}.meta{color:var(--muted);font-size:.8rem}.track{height:6px;background:#3b303d;border-radius:10px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#b66b88,var(--gold));width:0;transition:width .2s}.count{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:.74rem;font-weight:750;padding:4px 8px;border:1px solid currentColor;border-radius:7px;overflow-wrap:anywhere}.p0{--tone:var(--a);--tint:#522d4199;color:var(--a)}.p1{--tone:var(--b);--tint:#214a5499;color:var(--b)}.turn{background:var(--tint);border:1px solid var(--tone);border-radius:15px;padding:12px 15px}.turn .badge{display:grid;place-items:center;background:var(--tone);color:#201a24;font-size:1.3rem;font-weight:800;width:42px;height:42px;border-radius:11px;flex:none}.turn .who{flex:1;min-width:0}.turn small{display:block;font-size:.66rem;letter-spacing:.12em;font-weight:800}.turn strong{display:block;color:var(--ink);font-size:1.15rem;overflow-wrap:anywhere}.turn .nth{font-size:.75rem;font-weight:800;border:1px solid currentColor;border-radius:7px;padding:6px 8px}.actions .group{display:flex;gap:8px;flex-wrap:wrap}.actions .primary{min-width:175px}.actions button{font-size:.86rem}dialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#2b222e;border:1px solid var(--line);color:var(--ink);border-radius:19px;padding:24px}dialog::backdrop{background:#100b15c9}dialog h2{font:normal 2rem Georgia;margin:0 0 10px}dialog p{color:var(--muted);margin:0 0 15px}dialog label{font-size:.8rem;color:var(--muted);display:grid;gap:6px;margin:10px 0}.downloads{display:grid;gap:8px;margin:14px 0}.downloads button{text-align:left;display:grid;gap:4px}.downloads small{color:var(--muted);font-weight:400}.close{width:100%}[hidden]{display:none!important}.navlink{text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:11px;color:var(--ink);font-size:.8rem;font-weight:650}.navlink:hover{filter:brightness(1.15)}@media(max-width:690px){.panel{min-height:330px}.actions .primary{flex:1}.actions .group{flex:1}.actions .group button{flex:1;padding:10px 9px}.actions{display:grid;grid-template-columns:1fr}.actions .primary{width:100%}.top .brand{font-size:.64rem}.tools button,.navlink{font-size:.72rem;padding:7px 9px}.rounds strong{font-size:.75rem}.names{gap:8px}}@media(max-height:560px) and (orientation:landscape){body{padding:10px 20px}.panel{min-height:210px;padding:15px;gap:8px}.panel h1{font-size:2rem}.panel .description{font-size:1rem}.panel.closed .cardmark{width:42px;height:42px;font-size:1.5rem}main{gap:8px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main><header class="top"><div class="brand"><span>✦</span> TWO OF US <span style="font-size:.65rem;color:#bba5b0;letter-spacing:.08em">/ JUST US V13</span></div><div class="tools"><a id="home" class="ghost navlink" href="index.html">⌂ Pilih mode</a><button id="print">Cetak kartu</button><button id="full">⛶ Layar penuh</button></div></header><section id="status" class="status" hidden><div class="meta"><span id="stage"></span><span id="total"></span></div><div class="track" id="track" role="progressbar" aria-label="Progres permainan" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><div id="fill" class="fill"></div></div><div class="count"><span id="count0" class="chip p0"></span><span id="count1" class="chip p1"></span></div></section>
+<section id="turn" class="turn" hidden aria-live="polite"><div id="symbol" class="badge"></div><div class="who"><small>GILIRAN AKTIF SEKARANG</small><strong id="activeName"></strong></div><span id="nth" class="nth"></span></section>
+<section id="panel" class="panel" hidden><div id="cardmark" class="cardmark" hidden>✦</div><div id="eyebrow" class="eyebrow"></div><h1 id="heading"></h1><p id="description" class="description"></p><p id="hint" class="hint"></p><div id="rounds" class="rounds" hidden></div><div id="names" class="names" hidden><label><span id="label0">Nama istri</span><input id="name0" maxlength="35" autocomplete="off"></label><label><span id="label1">Nama suami</span><input id="name1" maxlength="35" autocomplete="off"></label></div></section>
+<nav id="actions" class="actions" hidden aria-label="Kontrol permainan"><div class="group"><button id="back">← Kembali</button><button id="stop">Akhiri</button><button id="skip">Lewati</button></div><button id="next" class="primary">Mulai permainan</button></nav><p class="foot">3 babak · 30 kartu · 5 giliran per orang setiap babak · Tidak ada kewajiban menjawab atau melakukan tantangan.</p></main>
+<dialog id="printDialog"><h2>Cetak kartu fisik</h2><p>PDF yang tersedia masih versi sebelumnya. Lima revisi kartu V13 belum tercermin dalam PDF cetak.</p><div class="downloads"><button id="master">Master percetakan — PDF<small>34 kartu, 68 halaman depan/belakang; trim 63 × 88 mm, bleed 3 mm.</small></button><button id="a4">Cetak A4 — PDF<small>8 halaman, depan/belakang. Cetak 100%, balik sisi panjang.</small></button><button id="guide">Panduan percetakan — PDF</button></div><p id="printStatus" role="status"></p><button id="closePrint" class="close">Tutup</button></dialog>
+<script>"use strict";
+window.TWO_OF_US_MODES = [];
+window.TWO_OF_US_MODES.push({
+  "id": "couples",
+  "name": "Just Us.",
+  "tag": "PASANGAN SUAMI ISTRI",
+  "symbol": "♥",
+  "description": "Ruang kecil untuk kembali dekat, saling menyayangi, dan menikmati waktu berdua.",
+  "defaults": [
+    "Istri",
+    "Suami"
+  ],
+  "rounds": [
+    {
+      "cards": [
+        [
+          "Tatap Mata",
+          "Saling tatap mata tanpa berbicara."
+        ],
+        [
+          "Tebak Kebiasaan",
+          "Tebak satu kebiasaan unik pasangan, lalu minta pasangan mengonfirmasi jawabanmu."
+        ],
+        [
+          "Janji Kecil",
+          "Genggam tangan pasangan dan ucapkan satu janji sederhana yang ingin kamu tepati untuknya."
+        ],
+        [
+          "Kenangan Favorit",
+          "Ceritakan satu momen berdua yang paling kamu ingat."
+        ],
+        [
+          "Genggam Tangan",
+          "Genggam tangan pasangan sambil bertatapan."
+        ],
+        [
+          "Kencan Impian",
+          "Ceritakan ide kencan yang ingin kamu lakukan berdua."
+        ],
+        [
+          "Cium Pipi",
+          "Berikan ciuman di pipi pasangan."
+        ],
+        [
+          "Terima Kasih",
+          "Sebutkan satu hal kecil yang dilakukan pasangan dan kamu hargai."
+        ],
+        [
+          "First Date Memory",
+          "Ceritakan satu hal dari kencan pertama kalian yang masih kamu ingat sampai sekarang."
+        ],
+        [
+          "Tiga Pujian",
+          "Sebutkan tiga hal yang kamu sukai dari pasangan."
+        ]
+      ],
+      "title": "Warm Up",
+      "intro": "Mulai dengan obrolan santai dan perhatian kecil untuk pasangan.",
+      "pause": "Lakukan hanya jika kalian berdua nyaman. Boleh melewati kartu tanpa alasan.",
+      "subtitle": "Waktu untuk berdua"
+    },
+    {
+      "cards": [
+        [
+          "Belai Rambut",
+          "Belai rambut atau pipi pasangan, sesuai pilihannya."
+        ],
+        [
+          "Cium Bahu",
+          "Berikan ciuman lembut di bahu pasangan."
+        ],
+        [
+          "Rangkul Pinggang",
+          "Rangkul pasangan dengan hangat."
+        ],
+        [
+          "Cium Kening",
+          "Berikan ciuman di kening pasangan."
+        ],
+        [
+          "Peluk dari Depan",
+          "Saling berpelukan."
+        ],
+        [
+          "Tiga Ciuman Bebas",
+          "Berikan tiga ciuman di tempat yang kalian sepakati, misalnya pipi, kening, atau tangan."
+        ],
+        [
+          "Pelukan Kejutan",
+          "Peluk pasangan sambil membisikkan sesuatu yang romantis."
+        ],
+        [
+          "Duduk Bersama",
+          "Duduk berdampingan sambil saling merangkul."
+        ],
+        [
+          "Bahasa Cinta",
+          "Ceritakan satu gestur kecil dari pasangan yang membuatmu merasa dicintai."
+        ],
+        [
+          "Ciuman Pilihan",
+          "Pasangan menentukan ingin dicium di pipi, kening, atau bibir."
+        ]
+      ],
+      "title": "Closer Together",
+      "intro": "Nikmati waktu berdua dengan perhatian dan gestur kasih sayang.",
+      "pause": "Lakukan hanya jika kalian berdua nyaman. Boleh melewati kartu tanpa alasan.",
+      "subtitle": "Waktu untuk berdua"
+    },
+    {
+      "cards": [
+        [
+          "Lepas Satu Lapisan",
+          "Pilih dan lepaskan satu lapisan pakaianmu sendiri."
+        ],
+        [
+          "Face to Face",
+          "Saling bertatapan dan tersenyum."
+        ],
+        [
+          "Peluk dari Belakang",
+          "Berikan pelukan dari belakang."
+        ],
+        [
+          "Cium Hidung",
+          "Berikan ciuman kecil di ujung hidung pasangan."
+        ],
+        [
+          "Cium Tangan",
+          "Genggam tangan pasangan dan berikan ciuman di tangannya."
+        ],
+        [
+          "Pujian Fisik",
+          "Sebutkan satu hal dari penampilan pasangan yang kamu kagumi."
+        ],
+        [
+          "Sentuhan Hangat",
+          "Pilih untuk membelai rambut, lengan, bahu, atau punggung pasangan."
+        ],
+        [
+          "Bagian Favorit",
+          "Sebutkan bagian penampilan pasangan yang kamu kagumi dan pilih gestur kasih sayang, seperti menggenggam tangan atau mencium pipi."
+        ],
+        [
+          "Ciuman Romantis",
+          "Berikan ciuman romantis kepada pasangan."
+        ],
+        [
+          "Favorit Malam Ini",
+          "Ulangi satu tantangan yang sama-sama kalian sukai."
+        ]
+      ],
+      "title": "Just Us",
+      "intro": "Akhiri permainan dengan momen hangat, tanpa perlu berakting.",
+      "pause": "Lakukan hanya jika kalian berdua nyaman. Boleh melewati kartu tanpa alasan.",
+      "subtitle": "Waktu untuk berdua"
+    }
+  ],
+  "ending": "A night to remember.",
+  "endnote": "Terima kasih sudah memilih untuk meluangkan waktu berdua.",
+  "palette": [
+    [
+      "#f1e8da",
+      "#594324"
+    ],
+    [
+      "#6d213c",
+      "#fff1e8"
+    ],
+    [
+      "#131b3e",
+      "#fff1e8"
+    ]
+  ],
+  "accent": "#d69aab",
+  "surface": "#4d2436",
+  "edge": "#92536b"
+});
+const $=id=>document.getElementById(id);
+function element(tag,txt,cls){const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Layar penuh tidak didukung peramban ini.')}catch(e){alert('Layar penuh tidak tersedia di peramban ini.')}};document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ Keluar layar penuh':'⛶ Layar penuh'});
+const modes=window.TWO_OF_US_MODES;let mode=null,players=[],decks=[],first=[],history=[],state={phase:'landing',r:0,c:0,skipped:0};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function move(s){history.push({...state});state=s;render()}function selectMode(m){mode=m;history=[];state={phase:'setup',r:0,c:0,skipped:0};players=m.defaults.slice();for(let i=0;i<2;i++){$('name'+i).value='';$('name'+i).placeholder=m.defaults[i];$('label'+i).textContent='Nama '+m.defaults[i].toLowerCase()}document.documentElement.style.setProperty('--accent',m.accent);render()}
+function playerAt(r,c){return(first[r]+c)%2}function counts(r,c){let a=[0,0];for(let i=0;i<c;i++)a[playerAt(r,i)]++;return a}function showText(eye,title,desc,hint=''){$('eyebrow').textContent=eye;$('heading').textContent=title;$('description').textContent=desc;$('hint').textContent=hint;$('hint').hidden=!hint}function setProgress(n){$('fill').style.width=(n/30*100)+'%';$('track').setAttribute('aria-valuenow',n)}
+function render(){const {phase,r,c,skipped}=state;const setup=phase==='setup',intro=phase==='intro',card=phase==='closed'||phase==='open',end=phase==='end';$('panel').hidden=false;$('actions').hidden=false;$('status').hidden=!(intro||card||end);$('turn').hidden=!card;$('names').hidden=!setup;$('rounds').hidden=!(setup||intro);$('cardmark').hidden=phase!=='closed';$('back').hidden=setup;$('back').disabled=!history.length;$('stop').hidden=!(intro||card);$('skip').hidden=!card;$('panel').className='panel';$('panel').removeAttribute('role');$('panel').removeAttribute('tabindex');$('panel').removeAttribute('aria-label');const rr=mode.rounds[r];document.documentElement.style.setProperty('--card',mode.palette[r][0]);document.documentElement.style.setProperty('--cardink',mode.palette[r][1]);if(setup||intro){$('rounds').replaceChildren(...mode.rounds.map((q,i)=>{let x=element('div');x.style.setProperty('--stripe',mode.palette[i][0]);x.append(element('span',`0${i+1} · 10 kartu`),element('strong',q.title));return x}))}if(setup){showText(mode.tag,mode.name,mode.description,'Semua kartu boleh dilewati; hormati kenyamanan satu sama lain.');$('next').textContent='Mulai permainan';return}const completed=end&&!state.stopped?30:r*10+c;setProgress(completed);$('stage').textContent=end?'PERMAINAN BERAKHIR':`Babak ${r+1}/3 · ${rr.title}`;$('total').textContent=end?`${completed}/30 kartu · ${skipped} dilewati`:card?`Kartu ${c+1}/10 · Total ${completed+1}/30`:'10 kartu · 5 giliran per pemain';const n=counts(r,end&&!state.stopped?10:c);for(let i=0;i<2;i++)$('count'+i).textContent=`${players[i]}: ${n[i]}/5`;if(intro){showText(`BABAK ${r+1} / 3`,rr.title,rr.intro,rr.pause+' Pemain pembuka: '+players[first[r]]+'.');$('next').textContent=`Mulai babak ${r+1} →`}else if(card){const p=playerAt(r,c);$('turn').className='turn p'+p;$('symbol').textContent=p?'♂':'♀';$('activeName').textContent=players[p];$('nth').textContent=`Giliran ke-${n[p]+1}/5`;if(phase==='closed'){$('panel').classList.add('closed');$('panel').setAttribute('role','button');$('panel').setAttribute('tabindex','0');$('panel').setAttribute('aria-label','Buka kartu');$('cardmark').textContent=mode.symbol;showText('KARTU TERTUTUP','Ketuk untuk buka kartu',`Kartu ini untuk ${players[p]}.`);$('next').textContent='Buka kartu →'}else{const d=decks[r][c];$('panel').classList.add('revealed');showText(rr.subtitle,d[0],d[1],d[2]||'');$('next').textContent=r===2&&c===9?'Selesaikan':c===9?'Akhiri babak →':'Kartu berikutnya →'}}else{showText('TERIMA KASIH',state.stopped?'Sampai di sini dulu.':mode.ending,state.stopped?'Permainan dihentikan. Kalian tetap boleh melanjutkan obrolan.':`${players[0]} & ${players[1]}, ${mode.endnote}`,state.stopped?'':'Tidak perlu memaksakan apa pun setelah permainan.');$('next').textContent='Main lagi'}}
+function reveal(){if(state.phase==='closed'){state={...state,phase:'open'};render()}}function advance(skip=false){let {r,c,skipped}=state;skipped+=Number(skip);if(c<9)move({phase:'closed',r,c:c+1,skipped});else if(r<2)move({phase:'intro',r:r+1,c:0,skipped});else move({phase:'end',r:2,c:10,skipped})}$('next').onclick=()=>{if(state.phase==='setup'){players=[0,1].map(i=>$('name'+i).value.trim()||mode.defaults[i]);decks=mode.rounds.map(r=>shuffle(r.cards));first=mode.rounds.map(()=>Math.random()<.5?0:1);history=[];move({phase:'intro',r:0,c:0,skipped:0})}else if(state.phase==='intro')move({...state,phase:'closed'});else if(state.phase==='closed')reveal();else if(state.phase==='open')advance();else if(state.phase==='end'){history=[];state={phase:'setup',r:0,c:0,skipped:0};render()}};$('panel').onclick=reveal;$('panel').onkeydown=e=>{if(e.target===$('panel')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();reveal()}};$('skip').onclick=()=>{if(['closed','open'].includes(state.phase))advance(true)};$('back').onclick=()=>{if(history.length){state=history.pop();render()}};$('stop').onclick=()=>{if(confirm('Akhiri permainan sekarang?'))move({...state,phase:'end',stopped:true})};$('home').onclick=e=>{if(!['setup','end'].includes(state.phase)&&!confirm('Kembali ke pilihan mode dan akhiri sesi ini?'))e.preventDefault()};
+selectMode(modes[0]);
+// Retrieve the original PDF bundle from the unchanged landing page, or a pinned original GitHub revision.
+$('print').onclick=()=>{$('printStatus').textContent='';$('printDialog').showModal()};$('closePrint').onclick=()=>$('printDialog').close();let pdfBundle;
+async function loadPDFs(){if(pdfBundle)return pdfBundle;for(const source of ['index.html','https://raw.githubusercontent.com/basweey/couple-games/0f7f6988de4123b8e39d4afa8a47c6f0a83d8044/just-us.html']){try{const response=await fetch(source);if(!response.ok)continue;const raw=await response.text();const start=raw.indexOf('const embeddedPDFs = ');if(start<0)continue;const dataStart=start+'const embeddedPDFs = '.length;const end=raw.indexOf(';',dataStart);const data=JSON.parse(raw.slice(dataStart,end));if(data.couples){pdfBundle=data.couples;return pdfBundle}}catch(e){}}throw Error('PDF lama tidak tersedia. Buka halaman utama yang sudah dipublikasikan.')}
+for(const type of ['master','a4','guide']){$(type).onclick=async()=>{const btn=$(type);btn.disabled=true;$('printStatus').textContent='Memuat PDF versi lama…';try{const data=await loadPDFs();const bytes=Uint8Array.from(atob(data[type]),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=element('a');a.href=url;a.download=`just-us-${type}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('printStatus').textContent='PDF versi lama siap diunduh.'}catch(e){$('printStatus').textContent=e.message}finally{btn.disabled=false}}}
 </script></body></html>
